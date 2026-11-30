@@ -1,0 +1,407 @@
+/* Header chrome — matched to reference Motta bar */
+
+.motta-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  color: #fff;
+  background-color: #4a0157;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.motta-header__bar {
+  display: flex;
+  width: 100%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .motta-header__bar {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .motta-header__bar {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 0.45rem 1.5rem;
+    min-height: 64px;
+  }
+}
+
+.motta-mobile-top-row {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (min-width: 1024px) {
+  .motta-mobile-top-row {
+    min-width: 0;
+    flex-shrink: 0;
+    min-height: 0;
+  }
+}
+
+.motta-header__desktop-nav {
+  display: none;
+  margin-left: 0.15rem;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+@media (min-width: 1024px) {
+  .motta-header__desktop-nav {
+    display: flex;
+  }
+}
+
+@media (min-width: 1280px) {
+  .motta-header__desktop-nav {
+    gap: 0.25rem;
+  }
+}
+
+.motta-header__actions {
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .motta-header__actions {
+    display: flex;
+  }
+}
+
+@media (min-width: 1280px) {
+  .motta-header__actions {
+    gap: 0.35rem;
+  }
+}
+
+.motta-search-area {
+  position: relative;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .motta-search-area {
+    margin-left: 0;
+    margin-right: 0;
+    max-width: none;
+    flex: 1 1 0;
+  }
+}
+
+.motta-search-wrap {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  align-items: stretch;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  height: 42px;
+}
+
+.motta-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  font-size: 0.95rem;
+  color: #202124;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.motta-search-input::placeholder {
+  color: #9aa0a6;
+}
+
+.motta-search-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-width: 48px;
+  height: 100%;
+  background: #4a0157;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  transition: background 0.15s ease;
+}
+
+.motta-search-submit:hover {
+  background: #3b0146;
+}
+
+.motta-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding: 0.35rem 0.45rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+}
+
+.motta-nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.motta-nav-link svg {
+  opacity: 0.95;
+}
+
+.motta-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.motta-logo-mark img,
+.motta-logo-img {
+  display: block;
+  height: 52px;
+  width: auto;
+  max-height: 52px;
+  object-fit: contain;
+}
+
+@media (min-width: 1024px) {
+  .motta-logo-mark img,
+  .motta-logo-img {
+    height: 56px;
+    max-height: 56px;
+  }
+}
+
+.motta-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #fff;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.motta-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.motta-icon-btn svg {
+  display: block;
+}
+
+.motta-signin {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #fff;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.motta-signin:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.motta-sell-pill {
+  margin-left: 0.35rem;
+  border-radius: 9999px;
+  background: #fff;
+  padding: 0.4rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #4a0157;
+  border: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.motta-sell-pill:hover {
+  background: #f3f4f6;
+}
+
+/* Always show chat on desktop like the reference */
+.motta-msg-btn {
+  display: inline-flex !important;
+}
+
+.motta-mobile-right-icons {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+@media (min-width: 1024px) {
+  .motta-mobile-right-icons {
+    display: none;
+  }
+}
+
+.motta-menu-btn {
+  display: inline-flex;
+}
+
+@media (min-width: 1024px) {
+  .motta-menu-btn {
+    display: none !important;
+  }
+}
+
+.motta-dropdown {
+  position: relative;
+}
+
+.motta-account-wrap {
+  display: flex;
+  align-items: center;
+  padding-left: 0.15rem;
+}
+
+.motta-account-wrap .motta-simple-pop {
+  right: 0;
+  left: auto;
+}
+
+.motta-mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+}
+
+@media (min-width: 1024px) {
+  .motta-mobile-bottom-nav {
+    display: none !important;
+  }
+}
+
+.motta-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.motta-drawer__panel {
+  width: 280px;
+  height: 100%;
+  background: #4a0157;
+  color: #fff;
+  overflow: auto;
+}
+
+.motta-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+}
+
+.motta-drawer__head button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.motta-drawer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.motta-drawer__links button,
+.motta-drawer__links a {
+  text-align: left;
+  padding: 0.5rem 0;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.motta-drawer__sell {
+  margin-top: 0.5rem;
+  border-radius: 9999px;
+  background: #fff;
+  padding: 0.5rem;
+  font-weight: 700;
+  color: #4a0157 !important;
+  text-align: center !important;
+}
+
+.motta-footer {
+  padding-bottom: 5rem;
+}
+
+@media (min-width: 1024px) {
+  .motta-footer {
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* Compact main offset for shorter header */
+.site-main {
+  padding-top: 118px;
+}
+
+@media (min-width: 1024px) {
+  .site-main {
+    padding-top: 68px;
+  }
+}

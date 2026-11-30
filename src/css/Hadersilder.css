@@ -1,0 +1,370 @@
+/* Motta home-v3 hero — matches React Hadersilder */
+
+.hero-motta-wrap {
+  margin-bottom: 0;
+  width: 100%;
+}
+
+.hero-motta-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .hero-motta-grid--with-side {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 1.25rem;
+  }
+}
+
+.hero-motta-main {
+  position: relative;
+  min-width: 0;
+  min-height: 280px;
+}
+
+.hero-swiper-wrap {
+  position: relative;
+  height: 100%;
+  min-height: 300px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f5f6f7;
+}
+
+@media (min-width: 1024px) {
+  .hero-swiper-wrap {
+    min-height: 380px;
+  }
+}
+
+.hero-slide {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-slide.is-active {
+  display: block;
+}
+
+.hero-motta-slide {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f5f6f7;
+}
+
+@media (min-width: 1024px) {
+  .hero-motta-slide {
+    flex-direction: row;
+    align-items: stretch;
+    min-height: 380px;
+  }
+}
+
+.hero-motta-slide__copy {
+  order: 2;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  background: #f5f6f7;
+}
+
+@media (min-width: 1024px) {
+  .hero-motta-slide__copy {
+    order: 1;
+    max-width: 52%;
+    padding: 3rem 2.5rem;
+  }
+}
+
+.hero-motta-slide__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.hero-motta-slide__title {
+  margin: 0.5rem 0 0;
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #111827;
+}
+
+@media (min-width: 1024px) {
+  .hero-motta-slide__title {
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+}
+
+.hero-motta-slide__desc {
+  margin: 1rem 0 0;
+  max-width: 32rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #4b5563;
+}
+
+@media (min-width: 1024px) {
+  .hero-motta-slide__desc {
+    font-size: 0.95rem;
+  }
+}
+
+.hero-motta-slide__cta {
+  margin-top: 2rem;
+  display: inline-flex;
+  width: fit-content;
+  border-radius: 9999px;
+  background: #4a0157;
+  padding: 0.65rem 2rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.hero-motta-slide__cta:hover {
+  background: #3b0146;
+}
+
+.hero-motta-slide__media {
+  order: 1;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  background: #eceff1;
+  padding: 2rem 1rem 0;
+  min-height: 12rem;
+}
+
+@media (min-width: 1024px) {
+  .hero-motta-slide__media {
+    order: 2;
+    padding: 0 1.5rem 0 0;
+    min-height: 0;
+  }
+}
+
+.hero-motta-slide__media img {
+  display: block;
+  max-height: 12rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+@media (min-width: 1024px) {
+  .hero-motta-slide__media img {
+    max-height: 18rem;
+  }
+}
+
+.hero-slide--empty .hero-motta-slide {
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-motta-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  display: flex;
+  height: 40px;
+  width: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  color: #4a0157;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.15s ease;
+  padding: 0;
+}
+
+.hero-motta-arrow:hover {
+  background: #fff;
+}
+
+.hero-motta-arrow--prev {
+  left: 12px;
+}
+
+.hero-motta-arrow--next {
+  right: 12px;
+}
+
+.hero-motta-arrow svg {
+  display: block;
+}
+
+.hero-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  z-index: 4;
+}
+
+.hero-dots button {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: #cfd4d8;
+  cursor: pointer;
+  padding: 0;
+}
+
+.hero-dots button.is-active {
+  background: #4a0157;
+}
+
+.hero-motta-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  height: 100%;
+}
+
+@media (min-width: 1024px) {
+  .hero-motta-side {
+    min-height: 380px;
+  }
+}
+
+.hero-motta-side-card {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: row;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #eef1f3;
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.hero-motta-side-card__text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1rem 0.75rem 1rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .hero-motta-side-card__text {
+    padding: 1.25rem 1rem 1.25rem 1.25rem;
+  }
+}
+
+.hero-side-cat {
+  font-size: 10px;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.hero-side-title {
+  display: block;
+  margin: 0.35rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111827;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.hero-side-desc {
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #4b5563;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hero-motta-side-card__img {
+  position: relative;
+  flex-shrink: 0;
+  width: 38%;
+  max-width: 160px;
+  min-height: 120px;
+  background: #e4e8eb;
+}
+
+@media (min-width: 1024px) {
+  .hero-motta-side-card__img {
+    width: 42%;
+    max-width: 180px;
+    min-height: 140px;
+  }
+}
+
+.hero-motta-side-card__img img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.hero-motta-shop-link {
+  margin-top: 0.55rem;
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #111827;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.hero-motta-shop-link:hover {
+  color: #4a0157;
+}

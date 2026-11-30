@@ -1,0 +1,52 @@
+/* Global responsive helpers — do not override Motta header/footer */
+
+@media (max-width: 1023px) {
+  .hide-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hide-desktop {
+    display: none !important;
+  }
+}
+
+.home-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0.5rem 1rem 2.5rem;
+}
+
+.home-panel {
+  border-radius: 1rem;
+  background: #fafafa;
+  padding: 1rem 0.75rem;
+}
+
+.home-panel + .home-panel {
+  margin-top: 1.25rem;
+}
+
+.home-panel--cats {
+  background: transparent;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .home-shell {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  .home-panel {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-shell {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}

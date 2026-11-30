@@ -1,0 +1,14 @@
+{
+  "name": "pakardai",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pakardai marketplace frontend (HTML, CSS, vanilla JavaScript)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

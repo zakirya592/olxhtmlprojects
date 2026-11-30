@@ -1,0 +1,23 @@
+:root {
+  --color-primary: #4a0157;
+  --color-secondary: #021f69;
+  --color-heading: #8bc34a;
+  --color-texthover: #00a49f;
+  --color-rs: #b22222;
+  --color-cardbg: #f5f5f5;
+  --color-details: #002f34;
+  --color-location: #406367;
+  --color-border: #e5e7eb;
+  --color-muted: #6b7280;
+  --color-text: #111827;
+  --color-white: #ffffff;
+  --font-sans: "Inter", "Open Sans", system-ui, sans-serif;
+  --font-body: "Open Sans", "Inter", system-ui, sans-serif;
+  --max-width: 1200px;
+  --header-h-mobile: 126px;
+  --header-h-desktop: 64px;
+  --radius: 8px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --transition: 0.2s ease;
+}
