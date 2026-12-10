@@ -7,6 +7,7 @@ import {
 import { toastError } from "../toast.js";
 import { FOOTER_LOGO_SRC, SITE_NAME, GOOGLE_ICON } from "../config.js";
 import { setMeta } from "../seo.js";
+import { navigate } from "../router.js";
 
 const eyeOpen = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const eyeOff = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a21.8 21.8 0 015.06-5.94M9.9 4.24A10.94 10.94 0 0112 4c7 0 11 8 11 8a21.9 21.9 0 01-2.16 3.19M1 1l22 22M14.12 14.12A3 3 0 019.88 9.88"/></svg>`;
@@ -19,7 +20,7 @@ export default async function initLogin() {
   });
 
   if (handleGoogleCallbackFromUrl()) {
-    window.location.href = "/";
+    navigate("/", { replace: true });
     return;
   }
 
@@ -75,7 +76,7 @@ export default async function initLogin() {
   const goSignup = () => {
     const email = document.getElementById("auth-email")?.value?.trim();
     if (email) sessionStorage.setItem("prefillEmail", email);
-    window.location.href = "/SinUpForm.html";
+    navigate("/SinUpForm.html");
   };
 
   document.getElementById("tab-signup")?.addEventListener("click", goSignup);
@@ -104,7 +105,7 @@ export default async function initLogin() {
         password: document.getElementById("auth-password").value,
         rememberMe: document.getElementById("remember").checked,
       });
-      window.location.href = "/";
+      navigate("/", { replace: true });
     } catch (err) {
       toastError(err.message || "Login failed");
       btn.disabled = false;

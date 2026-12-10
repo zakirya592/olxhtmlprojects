@@ -39,7 +39,11 @@ export function getUser() {
 
 export function requireAuth(redirect = "/LoginForm.html") {
   if (!isLoggedIn()) {
-    window.location.href = redirect;
+    import("./router.js")
+      .then(({ navigate }) => navigate(redirect))
+      .catch(() => {
+        window.location.href = redirect;
+      });
     return false;
   }
   return true;
@@ -58,7 +62,11 @@ export function saveLoginSession(apiPayload) {
 export function logout() {
   sessionStorage.clear();
   localStorage.clear();
-  window.location.href = "/";
+  import("./router.js")
+    .then(({ navigate }) => navigate("/"))
+    .catch(() => {
+      window.location.href = "/";
+    });
 }
 
 export async function loginWithEmail({ email, password, rememberMe }) {

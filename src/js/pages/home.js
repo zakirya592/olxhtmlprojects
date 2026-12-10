@@ -9,6 +9,7 @@ import { getActiveProductsSorted, sortProductsByLatest } from "../utils.js";
 import { getMainSlideCopy } from "../heroContent.js";
 import { setMeta } from "../seo.js";
 import { SITE_NAME } from "../config.js";
+import { navigate } from "../router.js";
 
 function ensureRoot() {
   let main = document.querySelector("main.site-main");
@@ -179,7 +180,7 @@ function bindHero(root) {
       } catch {
         /* ignore */
       }
-      window.location.href = `/Singleitem.html?id=${encodeURIComponent(id)}`;
+      navigate(`/Singleitem.html?id=${encodeURIComponent(id)}`);
     });
   });
 }
@@ -381,7 +382,7 @@ function bindCarouselSection(section) {
       if (raw) {
         const cat = JSON.parse(raw);
         storeCategoryForListing(cat);
-        window.location.href = categoryUrl(cat);
+        navigate(categoryUrl(cat));
       }
     } catch {
       /* ignore */
@@ -440,18 +441,18 @@ export default async function initHome() {
       const name = btn.dataset.catName;
       const id = btn.dataset.catId;
       if (btn.dataset.synthetic === "1") {
-        window.location.href = "/";
+        navigate("/");
         return;
       }
       const cached = groupCache.get(name) || groupCache.get(id);
       if (cached) {
         storeCategoryForListing(cached);
-        window.location.href = categoryUrl(cached);
+        navigate(categoryUrl(cached));
         return;
       }
       const cat = { _id: id, name };
       storeCategoryForListing(cat);
-      window.location.href = categoryUrl(cat);
+      navigate(categoryUrl(cat));
     });
   });
 

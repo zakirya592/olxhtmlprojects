@@ -151,7 +151,7 @@ export function mountNotifications() {
         image: btn.getAttribute("data-sender-image") || "",
       })
     );
-    window.location.href = "/Chat.html";
+    import("./router.js").then(({ navigate }) => navigate("/Chat.html"));
   };
 
   wrap.addEventListener("click", (e) => {
@@ -164,7 +164,7 @@ export function mountNotifications() {
     if (e.target.closest("#nav-bell")) {
       e.stopPropagation();
       if (!isLoggedIn()) {
-        window.location.href = "/LoginForm.html";
+        import("./router.js").then(({ navigate }) => navigate("/LoginForm.html"));
         return;
       }
       setOpen(!open);

@@ -11,8 +11,10 @@ import { storeCategoryForListing, categoryUrl } from "./products.js";
 import { categoryNavIcon } from "./categoryIcons.js";
 import { mountNotifications } from "./notifications.js";
 import { icons } from "./icons.js";
+import { navigate } from "./router.js";
 
 let categoryProductsCache = [];
+let layoutReady = false;
 
 function headerHTML() {
   const path = window.location.pathname;
@@ -182,7 +184,7 @@ function renderAccount() {
   if (isLoggedIn()) {
     if (signin) {
       signin.textContent = "Account";
-      signin.onclick = () => (window.location.href = "/ProfilePage.html");
+      signin.onclick = () => navigate("/ProfilePage.html");
     }
     area.innerHTML = `
       <div class="motta-dropdown" style="position:relative">
@@ -204,7 +206,7 @@ function renderAccount() {
   } else {
     if (signin) {
       signin.textContent = "Sign in";
-      signin.onclick = () => (window.location.href = "/LoginForm.html");
+      signin.onclick = () => navigate("/LoginForm.html");
     }
     area.innerHTML = "";
   }
@@ -218,11 +220,11 @@ function goCategory(cat) {
     ) || null;
   if (selected) {
     storeCategoryForListing(selected);
-    window.location.href = categoryUrl(selected);
+    navigate(categoryUrl(selected));
     return;
   }
   storeCategoryForListing(cat);
-  window.location.href = categoryUrl(cat);
+  navigate(categoryUrl(cat));
 }
 
 async function loadCategories() {
@@ -269,7 +271,7 @@ function bindSearch() {
     } catch {
       sessionStorage.setItem("searchResults", "[]");
     }
-    window.location.href = `/search-results.html?q=${encodeURIComponent(q)}`;
+    navigate(`/search-results.html?q=${encodeURIComponent(q)}`);
   };
 
   const suggest = debounce(async () => {
@@ -378,7 +380,12 @@ function bindDropdowns() {
   document.addEventListener("click", (e) => {
     const hrefBtn = e.target.closest(".motta-simple-pop [data-href]");
     if (hrefBtn) {
-      window.location.href = hrefBtn.getAttribute("data-href");
+      e.preventDefault();
+      const to = hrefBtn.getAttribute("data-href");
+      document
+        .querySelectorAll(".motta-simple-pop, .motta-cat-popover, #account-pop")
+        .forEach((p) => p.classList.add("hidden"));
+      if (to) navigate(to);
       return;
     }
     if (!e.target.closest(".motta-dropdown")) {
@@ -391,10 +398,20 @@ function bindDropdowns() {
 
 export async function mountLayout({ withChrome = true } = {}) {
   handleGoogleCallbackFromUrl();
-  if (!withChrome) return;
 
   let headerRoot = document.getElementById("site-header-root");
   let footerRoot = document.getElementById("site-footer-root");
+
+  if (!withChrome) {
+    if (headerRoot) headerRoot.style.display = "none";
+    if (footerRoot) footerRoot.style.display = "none";
+    document.querySelector(".motta-mobile-bottom-nav") &&
+      (document.querySelector(".motta-mobile-bottom-nav").style.display = "none");
+    const drawer = document.getElementById("mobile-drawer");
+    if (drawer) drawer.style.display = "none";
+    return;
+  }
+
   if (!headerRoot) {
     headerRoot = document.createElement("div");
     headerRoot.id = "site-header-root";
@@ -404,6 +421,20 @@ export async function mountLayout({ withChrome = true } = {}) {
     footerRoot = document.createElement("div");
     footerRoot.id = "site-footer-root";
     document.body.appendChild(footerRoot);
+  }
+
+  headerRoot.style.display = "";
+  footerRoot.style.display = "";
+  const bottomNav = document.querySelector(".motta-mobile-bottom-nav");
+  if (bottomNav) bottomNav.style.display = "";
+  const drawerEl = document.getElementById("mobile-drawer");
+  if (drawerEl) drawerEl.style.display = "";
+
+  // Keep header/footer across SPA navigations — only build once
+  if (layoutReady) {
+    renderAccount();
+    loadAvatarHint();
+    return;
   }
 
   headerRoot.innerHTML = headerHTML();
@@ -432,10 +463,10 @@ export async function mountLayout({ withChrome = true } = {}) {
   });
 
   const goSell = () => {
-    window.location.href = isLoggedIn() ? "/Post.html" : "/LoginForm.html";
+    navigate(isLoggedIn() ? "/Post.html" : "/LoginForm.html");
   };
   const goChat = () => {
-    window.location.href = isLoggedIn() ? "/Chat.html" : "/LoginForm.html";
+    navigate(isLoggedIn() ? "/Chat.html" : "/LoginForm.html");
   };
 
   document.getElementById("sell-btn")?.addEventListener("click", goSell);
@@ -444,16 +475,14 @@ export async function mountLayout({ withChrome = true } = {}) {
   document.getElementById("drawer-chat")?.addEventListener("click", (e) => {
     if (!isLoggedIn()) {
       e.preventDefault();
-      window.location.href = "/LoginForm.html";
+      navigate("/LoginForm.html");
     }
   });
   document.getElementById("scroll-top")?.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   document.getElementById("mobile-account-btn")?.addEventListener("click", () => {
-    window.location.href = isLoggedIn()
-      ? "/ProfilePage.html"
-      : "/LoginForm.html";
+    navigate(isLoggedIn() ? "/ProfilePage.html" : "/LoginForm.html");
   });
 
   const drawer = document.getElementById("mobile-drawer");
@@ -478,4 +507,6 @@ export async function mountLayout({ withChrome = true } = {}) {
   drawer?.addEventListener("click", (e) => {
     if (e.target === drawer) closeDrawer();
   });
+
+  layoutReady = true;
 }

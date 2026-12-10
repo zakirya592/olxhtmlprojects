@@ -3,6 +3,17 @@ import { mountLayout } from "./layout.js";
 import { bindWishlistButtons } from "./wishlist.js";
 import { setMeta } from "./seo.js";
 import { SITE_NAME } from "./config.js";
+import { startRouter, resolveRoute, navigate } from "./router.js";
+
+const pageCache = new Map();
+
+async function importPage(page) {
+  if (pageCache.has(page)) return pageCache.get(page);
+  const mod = await import(`./pages/${page}.js`);
+  const init = mod.default || mod.init || null;
+  pageCache.set(page, init);
+  return init;
+}
 
 /**
  * Boot shared layout + page module.
@@ -28,12 +39,50 @@ export async function boot(pageModule) {
   }
 }
 
-const page = document.body?.dataset?.page;
-if (page) {
-  import(`./pages/${page}.js`)
-    .then((mod) => boot(mod.default || mod.init || mod))
+let wishlistBound = false;
+
+async function runPage(route) {
+  const init = await importPage(route.page);
+  document.body.dataset.page = route.page;
+  document.body.dataset.chrome = route.chrome ? "true" : "false";
+  await mountLayout({ withChrome: route.chrome !== false });
+  if (!wishlistBound) {
+    bindWishlistButtons(document);
+    wishlistBound = true;
+  }
+  if (typeof init === "function") {
+    await init();
+  }
+}
+
+startRouter(async (route) => {
+  await runPage(route);
+});
+
+// First paint: resolve current URL (supports opening any HTML entry)
+const initial = resolveRoute(window.location.href);
+const pageHint = document.body?.dataset?.page;
+
+if (initial) {
+  runPage(initial).catch((err) => {
+    console.warn("Initial SPA page failed", err);
+    if (pageHint) {
+      importPage(pageHint)
+        .then((init) => boot(init))
+        .catch(() => boot());
+    } else {
+      boot();
+    }
+  });
+} else if (pageHint) {
+  importPage(pageHint)
+    .then((init) => boot(init))
     .catch((err) => {
-      console.warn(`No page module for "${page}"`, err);
+      console.warn(`No page module for "${pageHint}"`, err);
       boot();
     });
+} else {
+  boot();
 }
+
+export { navigate };

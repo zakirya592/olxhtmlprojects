@@ -33,7 +33,7 @@ export function bindWishlistButtons(root = document) {
     e.preventDefault();
     e.stopPropagation();
     if (!isLoggedIn()) {
-      window.location.href = "/LoginForm.html";
+      import("./router.js").then(({ navigate }) => navigate("/LoginForm.html"));
       return;
     }
     const id = btn.getAttribute("data-wishlist-id");
