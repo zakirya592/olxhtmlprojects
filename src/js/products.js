@@ -58,7 +58,13 @@ function truncateTitle(raw, maxChars) {
 /** Motta-style product card (matches React ProductCarouselCard) */
 export function renderProductCard(
   product,
-  { ratingAverage = 0, reviewCount = 0, titleMaxChars = null } = {}
+  {
+    ratingAverage = 0,
+    reviewCount = 0,
+    titleMaxChars = null,
+    // Horizontal carousels break native image lazy-load — prefer eager there
+    imageLoading = "lazy",
+  } = {}
 ) {
   const img = productImage(product);
   const price = formatProductPriceDisplay(product);
@@ -72,6 +78,8 @@ export function renderProductCard(
   const titleAttr = escapeHtml(fullTitle);
   const id = product?._id || "";
   const seller = sellerInfo(product);
+  const loadingAttr =
+    imageLoading === "eager" ? 'loading="eager"' : 'loading="lazy"';
 
   return `
   <a href="${productUrl(product)}" class="pcard group" data-product-id="${escapeHtml(id)}">
@@ -85,7 +93,7 @@ export function renderProductCard(
             }${hot ? `<span class="pcard__badge pcard__badge--hot">Hot</span>` : ""}</div>`
           : ""
       }
-      <img class="pcard__img" src="${escapeHtml(img)}" alt="${titleAttr}" loading="lazy" width="220" height="220" />
+      <img class="pcard__img" src="${escapeHtml(img)}" alt="${titleAttr}" ${loadingAttr} decoding="async" width="220" height="220" />
     </div>
     <h3 class="pcard__title" title="${titleAttr}">${title}</h3>
     <div class="pcard__rating">${starsHtml(ratingAverage)}<span class="pcard__reviews">(${reviewCount})</span></div>

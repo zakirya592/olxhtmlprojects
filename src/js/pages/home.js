@@ -59,6 +59,13 @@ function cleanDescription(text) {
     .trim();
 }
 
+function asProductList(data) {
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.products)) return data.products;
+  if (Array.isArray(data)) return data;
+  return [];
+}
+
 const heroChevronLeft = `<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M8.5 1.5L2.5 9l6 7.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const heroChevronRight = `<svg width="11" height="18" viewBox="0 0 11 18" aria-hidden="true"><path d="M2.5 1.5l6 7.5-6 7.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -84,7 +91,7 @@ function renderHero(sliders, sideProducts) {
                   <a class="hero-motta-slide__cta" href="${escapeHtml(url)}" ${url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>Shop Now</a>
                 </div>
                 <div class="hero-motta-slide__media">
-                  <img src="${escapeHtml(src || "")}" alt="" ${i === 0 ? "" : 'loading="lazy"'} />
+                  <img src="${escapeHtml(src || "")}" alt="" ${i === 0 ? "" : 'loading="lazy" decoding="async"'} />
                 </div>
               </div>
             </div>`;
@@ -120,14 +127,14 @@ function renderHero(sliders, sideProducts) {
           )}</p>
           <span class="hero-motta-shop-link">Shop Now</span>
         </div>
-        <div class="hero-motta-side-card__img">${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" />` : ""}</div>
+        <div class="hero-motta-side-card__img">${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async" />` : ""}</div>
       </button>`;
     })
     .join("");
 
   return `
   <section class="hero-motta-wrap">
-    <div class="hero-motta-grid ${showSide ? "hero-motta-grid--with-side" : ""}">
+    <div class="hero-motta-grid ${showSide ? "hero-motta-grid--with-side" : ""}" id="hero-motta-grid">
       <div class="hero-motta-main">
         <div class="hero-swiper-wrap" id="hero">
           ${slides}
@@ -140,7 +147,7 @@ function renderHero(sliders, sideProducts) {
           }
         </div>
       </div>
-      ${showSide ? `<div class="hero-motta-side">${side}</div>` : ""}
+      ${showSide ? `<div class="hero-motta-side" id="hero-side">${side}</div>` : `<div class="hero-motta-side hidden" id="hero-side"></div>`}
     </div>
   </section>`;
 }
@@ -190,13 +197,17 @@ function renderShopByCategory(categories) {
           ? img
           : imageLiveUrl(img)
         : "";
-      return `<button type="button" class="shop-cat-item" data-cat-name="${escapeHtml(item.name)}" data-synthetic="${isDeals && item.isSyntheticDeals ? "1" : "0"}">
+      return `<button type="button" class="shop-cat-item" data-cat-id="${escapeHtml(
+        item._id || ""
+      )}" data-cat-name="${escapeHtml(item.name)}" data-synthetic="${
+        isDeals && item.isSyntheticDeals ? "1" : "0"
+      }">
         <span class="shop-cat-circle ${idx === 0 || isDeals ? "shop-cat-circle--deals" : "shop-cat-circle--default"}">
           ${
             isDeals && !src
               ? `<span class="shop-cat-deals-text">Deals</span>`
               : src
-                ? `<img src="${escapeHtml(src)}" alt="" loading="lazy" />`
+                ? `<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" />`
                 : `<span class="shop-cat-deals-text">${escapeHtml((item.name || "?").slice(0, 1))}</span>`
           }
         </span>
@@ -225,128 +236,159 @@ function slidesPerView() {
   return 2;
 }
 
-function renderCarousels(categories) {
-  return categories
-    .map((group, idx) => {
-      const cat = group.category || group;
-      const name = cat?.name || group.name || "Products";
-      const products = getActiveProductsSorted(
-        sortProductsByLatest(group.products || [])
-      ).slice(0, 12);
-      if (!products.length) return "";
-      const payload = {
-        ...group,
-        category: cat,
-        _id: cat?._id || group._id,
-        name,
-      };
-      return `
-      <section class="home-cat-section" data-carousel="${idx}">
-        <div class="home-cat-head">
-          <h2 class="home-cat-title">${escapeHtml(name)}</h2>
-          <button type="button" class="home-cat-viewmore" data-cat='${escapeHtml(
-            JSON.stringify(payload)
-          )}'>View more</button>
-        </div>
-        <div class="home-cat-panel">
-          <div class="home-cat-swiper-wrap">
-            <button type="button" class="home-cat-nav home-cat-nav--prev" data-carousel-prev="${idx}" aria-label="Previous products">${chevronLeft}</button>
-            <div class="home-cat-track" id="carousel-track-${idx}">
-              ${products
-                .map(
-                  (p) =>
-                    `<div class="home-cat-slide-card">${renderProductCard(p, {
-                      titleMaxChars: 50,
-                    })}</div>`
-                )
-                .join("")}
-            </div>
-            <button type="button" class="home-cat-nav home-cat-nav--next" data-carousel-next="${idx}" aria-label="Next products">${chevronRight}</button>
-            <div class="home-cat-dots" id="carousel-dots-${idx}" aria-label="Carousel pages"></div>
-          </div>
-        </div>
-      </section>`;
-    })
-    .join("");
+function skeletonCards(count = 5) {
+  return Array.from({ length: count }, () =>
+    `<div class="home-cat-slide-card home-cat-skel-card" aria-hidden="true">
+      <div class="home-cat-skel home-cat-skel--img"></div>
+      <div class="home-cat-skel home-cat-skel--line"></div>
+      <div class="home-cat-skel home-cat-skel--line home-cat-skel--short"></div>
+    </div>`
+  ).join("");
 }
 
-function bindHomeCarousels(root) {
-  const sections = [...root.querySelectorAll(".home-cat-section[data-carousel]")];
+function renderLazyCarouselShell(cat, idx) {
+  const name = cat?.name || "Products";
+  const id = cat?._id || "";
+  return `
+  <section class="home-cat-section home-cat-section--lazy" data-carousel="${idx}" data-cat-id="${escapeHtml(
+    id
+  )}" data-cat-name="${escapeHtml(name)}" data-lazy="1">
+    <div class="home-cat-head">
+      <h2 class="home-cat-title">${escapeHtml(name)}</h2>
+      <button type="button" class="home-cat-viewmore" data-cat-id="${escapeHtml(
+        id
+      )}" data-cat-name="${escapeHtml(name)}">View more</button>
+    </div>
+    <div class="home-cat-panel">
+      <div class="home-cat-swiper-wrap">
+        <div class="home-cat-track home-cat-track--skel" id="carousel-track-${idx}" aria-busy="true" aria-label="Loading ${escapeHtml(
+          name
+        )} products">
+          ${skeletonCards(slidesPerView())}
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
 
-  const syncCarousel = (section) => {
-    const id = section.getAttribute("data-carousel");
-    const track = document.getElementById(`carousel-track-${id}`);
-    const dotsEl = document.getElementById(`carousel-dots-${id}`);
-    const prev = section.querySelector("[data-carousel-prev]");
-    const next = section.querySelector("[data-carousel-next]");
-    if (!track || !dotsEl) return;
+function carouselBodyHtml(idx, name, products, payload) {
+  return `
+    <div class="home-cat-head">
+      <h2 class="home-cat-title">${escapeHtml(name)}</h2>
+      <button type="button" class="home-cat-viewmore" data-cat='${escapeHtml(
+        JSON.stringify(payload)
+      )}'>View more</button>
+    </div>
+    <div class="home-cat-panel">
+      <div class="home-cat-swiper-wrap">
+        <button type="button" class="home-cat-nav home-cat-nav--prev" data-carousel-prev="${idx}" aria-label="Previous products">${chevronLeft}</button>
+        <div class="home-cat-track" id="carousel-track-${idx}">
+          ${products
+            .map(
+              (p) =>
+                `<div class="home-cat-slide-card">${renderProductCard(p, {
+                  titleMaxChars: 50,
+                  imageLoading: "eager",
+                })}</div>`
+            )
+            .join("")}
+        </div>
+        <button type="button" class="home-cat-nav home-cat-nav--next" data-carousel-next="${idx}" aria-label="Next products">${chevronRight}</button>
+        <div class="home-cat-dots" id="carousel-dots-${idx}" aria-label="Carousel pages"></div>
+      </div>
+    </div>`;
+}
 
-    const cards = [...track.querySelectorAll(".home-cat-slide-card")];
-    const perView = slidesPerView();
-    const pages = Math.max(1, Math.ceil(cards.length / perView));
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const pageWidth = maxScroll > 0 ? maxScroll / Math.max(1, pages - 1) : track.clientWidth;
-    const current =
-      maxScroll <= 0
-        ? 0
-        : Math.min(pages - 1, Math.round(track.scrollLeft / Math.max(1, pageWidth)));
+function isNearViewport(el, margin = 500) {
+  if (!el || !el.isConnected) return false;
+  const rect = el.getBoundingClientRect();
+  return rect.top < window.innerHeight + margin && rect.bottom > -margin;
+}
 
-    dotsEl.innerHTML = Array.from({ length: pages }, (_, i) => {
-      return `<button type="button" class="home-cat-dot ${
-        i === current ? "home-cat-dot--active" : ""
-      }" data-page="${i}" aria-label="Go to page ${i + 1}"></button>`;
-    }).join("");
+function syncCarousel(section) {
+  const id = section.getAttribute("data-carousel");
+  const track = document.getElementById(`carousel-track-${id}`);
+  const dotsEl = document.getElementById(`carousel-dots-${id}`);
+  const prev = section.querySelector("[data-carousel-prev]");
+  const next = section.querySelector("[data-carousel-next]");
+  if (!track || !dotsEl) return;
 
-    dotsEl.querySelectorAll("[data-page]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const page = Number(btn.dataset.page);
-        const left =
-          pages <= 1 ? 0 : (page / Math.max(1, pages - 1)) * maxScroll;
-        track.scrollTo({ left, behavior: "smooth" });
-      });
+  const cards = [...track.querySelectorAll(".home-cat-slide-card")];
+  const perView = slidesPerView();
+  const pages = Math.max(1, Math.ceil(cards.length / perView));
+  const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+  const pageWidth =
+    maxScroll > 0 ? maxScroll / Math.max(1, pages - 1) : track.clientWidth;
+  const current =
+    maxScroll <= 0
+      ? 0
+      : Math.min(pages - 1, Math.round(track.scrollLeft / Math.max(1, pageWidth)));
+
+  dotsEl.innerHTML = Array.from({ length: pages }, (_, i) => {
+    return `<button type="button" class="home-cat-dot ${
+      i === current ? "home-cat-dot--active" : ""
+    }" data-page="${i}" aria-label="Go to page ${i + 1}"></button>`;
+  }).join("");
+
+  dotsEl.querySelectorAll("[data-page]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const page = Number(btn.dataset.page);
+      const left = pages <= 1 ? 0 : (page / Math.max(1, pages - 1)) * maxScroll;
+      track.scrollTo({ left, behavior: "smooth" });
     });
+  });
 
-    const atStart = track.scrollLeft <= 4;
-    const atEnd = track.scrollLeft >= maxScroll - 4;
-    prev?.classList.toggle("swiper-button-disabled", atStart || maxScroll <= 0);
-    next?.classList.toggle("swiper-button-disabled", atEnd || maxScroll <= 0);
-  };
+  const atStart = track.scrollLeft <= 4;
+  const atEnd = track.scrollLeft >= maxScroll - 4;
+  prev?.classList.toggle("swiper-button-disabled", atStart || maxScroll <= 0);
+  next?.classList.toggle("swiper-button-disabled", atEnd || maxScroll <= 0);
+}
 
-  sections.forEach((section) => {
-    const id = section.getAttribute("data-carousel");
-    const track = document.getElementById(`carousel-track-${id}`);
-    if (!track) return;
+function bindCarouselSection(section) {
+  const id = section.getAttribute("data-carousel");
+  const track = document.getElementById(`carousel-track-${id}`);
+  if (!track || track.dataset.bound === "1") return;
+  track.dataset.bound = "1";
 
-    let ticking = false;
-    const onScroll = () => {
+  let ticking = false;
+  track.addEventListener(
+    "scroll",
+    () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
         syncCarousel(section);
         ticking = false;
       });
-    };
-    track.addEventListener("scroll", onScroll, { passive: true });
-    syncCarousel(section);
-  });
+    },
+    { passive: true }
+  );
 
-  root.querySelectorAll("[data-carousel-prev], [data-carousel-next]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (btn.classList.contains("swiper-button-disabled")) return;
-      const id =
-        btn.getAttribute("data-carousel-prev") ||
-        btn.getAttribute("data-carousel-next");
-      const track = document.getElementById(`carousel-track-${id}`);
-      if (!track) return;
-      const dir = btn.hasAttribute("data-carousel-prev") ? -1 : 1;
-      const step = Math.max(track.clientWidth * 0.92, 160);
-      track.scrollBy({ left: dir * step, behavior: "smooth" });
+  section
+    .querySelectorAll("[data-carousel-prev], [data-carousel-next]")
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("swiper-button-disabled")) return;
+        const dir = btn.hasAttribute("data-carousel-prev") ? -1 : 1;
+        const step = Math.max(track.clientWidth * 0.92, 160);
+        track.scrollBy({ left: dir * step, behavior: "smooth" });
+      });
     });
+
+  section.querySelector(".home-cat-viewmore")?.addEventListener("click", () => {
+    const raw = section.querySelector(".home-cat-viewmore")?.getAttribute("data-cat");
+    try {
+      if (raw) {
+        const cat = JSON.parse(raw);
+        storeCategoryForListing(cat);
+        window.location.href = categoryUrl(cat);
+      }
+    } catch {
+      /* ignore */
+    }
   });
 
-  window.addEventListener("resize", () => {
-    sections.forEach((section) => syncCarousel(section));
-  });
+  syncCarousel(section);
 }
 
 export default async function initHome() {
@@ -360,35 +402,35 @@ export default async function initHome() {
   const main = ensureRoot();
   main.innerHTML = `<div class="home-shell"><div class="home-panel"><div class="loading-spinner" aria-label="Loading"></div></div></div>`;
 
+  // Above-the-fold only — do not fetch all category products yet
   let sliders = [];
-  let categoryProducts = [];
   let categories = [];
   try {
-    [sliders, categoryProducts, categories] = await Promise.all([
+    [sliders, categories] = await Promise.all([
       endpoints.sliders().catch(() => []),
-      endpoints.categoryProducts().catch(() => []),
       endpoints.categories().catch(() => []),
     ]);
   } catch (e) {
     console.error(e);
   }
 
-  const groups = Array.isArray(categoryProducts) ? categoryProducts : [];
-  const flat = groups.flatMap((g) => {
-    const categoryName = g?.category?.name || g?.name || "";
-    return (g.products || [])
-      .filter((p) => String(p?.status || "").toLowerCase() === "active")
-      .filter((p) => Array.isArray(p?.images) && p.images[0])
-      .map((p) => ({ ...p, __categoryName: categoryName }));
-  });
-  const sideProducts = pickRandom(flat, 2);
   const catsActive = (categories || []).filter((c) => c.status === 1);
+  const carouselCats = catsActive.filter(
+    (c) => c._id && !isDealsName(c.name) && c._id !== "__synthetic_deals__"
+  );
+
+  /** @type {Map<string, object>} */
+  const groupCache = new Map();
+  let sideFilled = false;
+  const loadedProductPool = [];
 
   main.innerHTML = `
     <div class="home-shell">
-      <div class="home-panel">${renderHero(sliders, sideProducts)}</div>
+      <div class="home-panel">${renderHero(sliders, [])}</div>
       <div class="home-panel home-panel--cats">${renderShopByCategory(catsActive)}</div>
-      ${renderCarousels(groups)}
+      <div id="home-lazy-carousels">
+        ${carouselCats.map((c, i) => renderLazyCarouselShell(c, i)).join("")}
+      </div>
     </div>`;
 
   bindHero(main);
@@ -396,13 +438,20 @@ export default async function initHome() {
   main.querySelectorAll(".shop-cat-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       const name = btn.dataset.catName;
-      const match = groups.find((g) => (g.category?.name || g.name) === name);
-      if (match) {
-        storeCategoryForListing(match);
-        window.location.href = categoryUrl(match);
-      } else if (btn.dataset.synthetic === "1") {
+      const id = btn.dataset.catId;
+      if (btn.dataset.synthetic === "1") {
         window.location.href = "/";
+        return;
       }
+      const cached = groupCache.get(name) || groupCache.get(id);
+      if (cached) {
+        storeCategoryForListing(cached);
+        window.location.href = categoryUrl(cached);
+        return;
+      }
+      const cat = { _id: id, name };
+      storeCategoryForListing(cat);
+      window.location.href = categoryUrl(cat);
     });
   });
 
@@ -410,17 +459,207 @@ export default async function initHome() {
     document.getElementById("categories-btn")?.click();
   });
 
-  main.querySelectorAll(".home-cat-viewmore").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      try {
-        const cat = JSON.parse(btn.getAttribute("data-cat"));
-        storeCategoryForListing(cat);
-        window.location.href = categoryUrl(cat);
-      } catch {
-        /* ignore */
+  const tryFillHeroSide = () => {
+    if (sideFilled || loadedProductPool.length < 1) return;
+    const withImg = loadedProductPool.filter(
+      (p) => Array.isArray(p?.images) && p.images[0]
+    );
+    const picks = pickRandom(withImg.length ? withImg : loadedProductPool, 2);
+    if (!picks.length) return;
+    sideFilled = true;
+
+    const sideEl = document.getElementById("hero-side");
+    const grid = document.getElementById("hero-motta-grid");
+    if (!sideEl || !grid) return;
+
+    sideEl.classList.remove("hidden");
+    sideEl.innerHTML = picks
+      .map((p) => {
+        const img = p.images?.[0]
+          ? String(p.images[0]).startsWith("http")
+            ? p.images[0]
+            : imageLiveUrl(p.images[0])
+          : "";
+        const desc = cleanDescription(
+          p.description || p.shortDescription || ""
+        ).slice(0, 90);
+        return `<button type="button" class="hero-motta-side-card" data-product-id="${escapeHtml(
+          p._id
+        )}" data-product='${escapeHtml(JSON.stringify(p))}'>
+          <div class="hero-motta-side-card__text">
+            <span class="hero-side-cat">${escapeHtml(p.__categoryName || "Featured")}</span>
+            <strong class="hero-side-title">${escapeHtml(p.name || "Featured Product")}</strong>
+            <p class="hero-side-desc">${escapeHtml(
+              desc || "Explore this product and discover more details."
+            )}</p>
+            <span class="hero-motta-shop-link">Shop Now</span>
+          </div>
+          <div class="hero-motta-side-card__img">${
+            img
+              ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async" />`
+              : ""
+          }</div>
+        </button>`;
+      })
+      .join("");
+    grid.classList.add("hero-motta-grid--with-side");
+    bindHero(main);
+  };
+
+  async function hydrateSection(section, { retry = true } = {}) {
+    if (
+      !section ||
+      !section.isConnected ||
+      section.dataset.loaded === "1" ||
+      section.dataset.loading === "1"
+    ) {
+      return;
+    }
+    const catId = section.getAttribute("data-cat-id");
+    const catName = section.getAttribute("data-cat-name") || "Products";
+    const idx = section.getAttribute("data-carousel");
+    if (!catId) {
+      section.remove();
+      return;
+    }
+
+    section.dataset.loading = "1";
+    try {
+      const data = await endpoints.productsByCategoryId(catId, 1, 12);
+      const products = getActiveProductsSorted(
+        sortProductsByLatest(asProductList(data))
+      ).slice(0, 12);
+
+      if (!products.length) {
+        section.remove();
+        return;
+      }
+
+      const payload = {
+        category: { _id: catId, name: catName },
+        _id: catId,
+        name: catName,
+        products,
+      };
+      groupCache.set(catName, payload);
+      groupCache.set(catId, payload);
+
+      products.forEach((p) => {
+        loadedProductPool.push({ ...p, __categoryName: catName });
+      });
+
+      section.innerHTML = carouselBodyHtml(idx, catName, products, payload);
+      section.classList.remove("home-cat-section--lazy");
+      section.dataset.loaded = "1";
+      section.dataset.loading = "0";
+      section.removeAttribute("data-lazy");
+      bindCarouselSection(section);
+      tryFillHeroSide();
+    } catch {
+      section.dataset.loading = "0";
+      if (retry) {
+        await new Promise((r) => setTimeout(r, 600));
+        return hydrateSection(section, { retry: false });
+      }
+      const track = section.querySelector(".home-cat-track");
+      if (track) {
+        track.setAttribute("aria-busy", "false");
+        track.innerHTML = `<p class="home-cat-lazy-error">Couldn’t load products.</p>`;
+      }
+    }
+  }
+
+  const pending = [
+    ...main.querySelectorAll(".home-cat-section[data-lazy='1']"),
+  ];
+  const queued = new Set();
+  let inflight = 0;
+  const MAX_INFLIGHT = 3;
+
+  const pump = () => {
+    while (inflight < MAX_INFLIGHT) {
+      const next = pending.find(
+        (s) =>
+          queued.has(s) &&
+          s.isConnected &&
+          s.dataset.loaded !== "1" &&
+          s.dataset.loading !== "1"
+      );
+      if (!next) break;
+      queued.delete(next);
+      inflight += 1;
+      hydrateSection(next).finally(() => {
+        inflight -= 1;
+        pump();
+        scanNear();
+      });
+    }
+  };
+
+  const enqueue = (section) => {
+    if (
+      !section ||
+      !section.isConnected ||
+      section.dataset.loaded === "1" ||
+      section.dataset.loading === "1" ||
+      queued.has(section)
+    ) {
+      return;
+    }
+    queued.add(section);
+    pump();
+  };
+
+  const scanNear = () => {
+    pending.forEach((section) => {
+      if (
+        section.isConnected &&
+        section.dataset.loaded !== "1" &&
+        isNearViewport(section, 520)
+      ) {
+        enqueue(section);
       }
     });
-  });
+  };
 
-  bindHomeCarousels(main);
+  // First two rows load immediately under Shop by Category
+  pending.slice(0, 2).forEach((section) => enqueue(section));
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          enqueue(entry.target);
+        });
+      },
+      {
+        root: null,
+        rootMargin: "520px 0px",
+        threshold: 0,
+      }
+    );
+    pending.forEach((section) => io.observe(section));
+  }
+
+  let scanTick = false;
+  const scheduleScan = () => {
+    if (scanTick) return;
+    scanTick = true;
+    requestAnimationFrame(() => {
+      scanTick = false;
+      scanNear();
+    });
+  };
+  window.addEventListener("scroll", scheduleScan, { passive: true });
+  window.addEventListener("resize", () => {
+    scheduleScan();
+    main
+      .querySelectorAll(".home-cat-section[data-loaded='1']")
+      .forEach((section) => syncCarousel(section));
+  });
+  requestAnimationFrame(scanNear);
+  setTimeout(scanNear, 300);
+  setTimeout(scanNear, 1000);
 }

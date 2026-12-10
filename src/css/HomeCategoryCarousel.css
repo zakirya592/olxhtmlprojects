@@ -1,5 +1,55 @@
 /* Category row carousels — matches React Swiper look (arrows + dots) */
 
+.home-cat-track--skel {
+  pointer-events: none;
+}
+
+.home-cat-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.25rem 0;
+}
+
+.home-cat-skel {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eceff1 0%, #f5f7f8 50%, #eceff1 100%);
+  background-size: 200% 100%;
+  animation: home-cat-skel-shine 1.2s ease-in-out infinite;
+}
+
+.home-cat-skel--img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+
+.home-cat-skel--line {
+  height: 12px;
+  width: 88%;
+}
+
+.home-cat-skel--short {
+  width: 55%;
+  height: 10px;
+}
+
+.home-cat-lazy-error {
+  margin: 1rem;
+  color: #6b7280;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@keyframes home-cat-skel-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 .home-cat-panel {
   width: 100%;
   border-radius: 12px;
