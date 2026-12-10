@@ -71,7 +71,9 @@ if (initial) {
         .then((init) => boot(init))
         .catch(() => boot());
     } else {
-      boot();
+      importPage("notfound")
+        .then((init) => boot(init))
+        .catch(() => boot());
     }
   });
 } else if (pageHint) {
@@ -82,7 +84,9 @@ if (initial) {
       boot();
     });
 } else {
-  boot();
+  importPage("notfound")
+    .then((init) => boot(init))
+    .catch(() => boot());
 }
 
 export { navigate };

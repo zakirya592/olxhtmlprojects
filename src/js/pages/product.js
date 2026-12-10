@@ -79,7 +79,8 @@ export default async function initProduct() {
   const main = ensureRoot();
   const id = getProductIdFromUrl();
   if (!id) {
-    main.innerHTML = `<div class="pdp-page empty-state"><p>Product not found.</p><a href="/">Go home</a></div>`;
+    const { default: initNotFound } = await import("./notfound.js");
+    await initNotFound();
     return;
   }
 
@@ -89,10 +90,9 @@ export default async function initProduct() {
   let product;
   try {
     product = await endpoints.product(id);
-  } catch (e) {
-    main.innerHTML = `<div class="pdp-page empty-state"><p>${escapeHtml(
-      e.message || "Failed to load product"
-    )}</p></div>`;
+  } catch {
+    const { default: initNotFound } = await import("./notfound.js");
+    await initNotFound();
     return;
   }
 

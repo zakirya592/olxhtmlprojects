@@ -28,7 +28,12 @@ const ROUTES = [
     chrome: true,
     path: "/auth/google/callback.html",
   },
+  { test: /^\/404(?:\.html)?$/i, page: "notfound", chrome: true, path: "/404.html" },
 ];
+
+const ASSET_PREFIXES = ["/css/", "/js/", "/assets/", "/seo/"];
+const ASSET_EXT =
+  /\.(?:css|js|mjs|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|eot|xml|txt|json|webmanifest)$/i;
 
 let started = false;
 let navigating = false;
@@ -42,7 +47,25 @@ function normalizePath(pathname) {
   return p || "/";
 }
 
-export function resolveRoute(urlLike) {
+function isAssetPath(path) {
+  if (ASSET_EXT.test(path)) return true;
+  return ASSET_PREFIXES.some((p) => path.startsWith(p));
+}
+
+function notFoundRoute(url, path) {
+  return {
+    page: "notfound",
+    chrome: true,
+    path: path || "/404.html",
+    url,
+    href: `${path}${url.search}${url.hash}`,
+    search: url.search,
+    hash: url.hash,
+    is404: true,
+  };
+}
+
+export function resolveRoute(urlLike, { allowSoft404 = true } = {}) {
   let url;
   try {
     url =
@@ -55,14 +78,17 @@ export function resolveRoute(urlLike) {
   if (url.origin !== window.location.origin) return null;
   const path = normalizePath(url.pathname);
   const match = ROUTES.find((r) => r.test.test(path));
-  if (!match) return null;
-  return {
-    ...match,
-    url,
-    href: `${match.path}${url.search}${url.hash}`,
-    search: url.search,
-    hash: url.hash,
-  };
+  if (match) {
+    return {
+      ...match,
+      url,
+      href: `${match.path}${url.search}${url.hash}`,
+      search: url.search,
+      hash: url.hash,
+    };
+  }
+  if (!allowSoft404 || isAssetPath(path)) return null;
+  return notFoundRoute(url, path);
 }
 
 function ensureMain() {
@@ -122,7 +148,10 @@ export async function navigate(to, opts = {}) {
     return;
   }
 
-  const nextUrl = route.href;
+  // Keep the requested path in the address bar for soft 404s
+  const nextUrl = route.is404
+    ? `${route.url.pathname}${route.url.search}${route.url.hash}`
+    : route.href;
   const current =
     window.location.pathname + window.location.search + window.location.hash;
 
@@ -212,6 +241,11 @@ function onPopState() {
     return;
   }
   renderRoute(route, { scroll: true });
+}
+
+/** Open the dedicated 404 page (optional hard path). */
+export function navigateTo404(opts = {}) {
+  return navigate("/404.html", { replace: true, ...opts });
 }
 
 /**

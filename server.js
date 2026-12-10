@@ -90,6 +90,8 @@ const ROUTE_MAP = {
   "/UpdateMyProduct.html": "UpdateMyProduct.html",
   "/auth/google/callback": "auth/google/callback.html",
   "/auth/google/callback.html": "auth/google/callback.html",
+  "/404": "404.html",
+  "/404.html": "404.html",
 };
 
 const NOINDEX_PAGES = new Set([
@@ -105,6 +107,7 @@ const NOINDEX_PAGES = new Set([
   "forgot-password.html",
   "LoginForm.html",
   "SinUpForm.html",
+  "404.html",
   "auth/google/callback.html",
 ]);
 
@@ -287,6 +290,32 @@ function applyNoindexIfNeeded(html, fileName) {
   return html.replace(/<\/head>/i, `  ${tag}\n</head>`);
 }
 
+function renderNotFoundHtml(origin, requestedPath = "") {
+  let shell = readShell("404.html");
+  shell = injectSeo(shell, {
+    title: `Page not found | ${SITE_NAME}`,
+    description: `This page does not exist on ${SITE_NAME}.`,
+    canonical: `${origin}/404.html`,
+    origin,
+    robots: "noindex, nofollow",
+  });
+  const safePath = escapeHtml(requestedPath || "/");
+  shell = injectMain(
+    shell,
+    `<section id="ssr-404" class="ssr-seo notfound-page">
+      <div class="notfound-page__inner">
+        <p class="notfound-page__visual" aria-hidden="true"><span class="notfound-page__digit">4</span><span class="notfound-page__digit">0</span><span class="notfound-page__digit">4</span></p>
+        <h1 class="notfound-page__title">Lost this listing?</h1>
+        <p class="notfound-page__text">The page you’re looking for isn’t here anymore — or the link never was.</p>
+        <p class="notfound-page__path-wrap"><span class="notfound-page__path-label">Tried</span><span class="notfound-page__path">${safePath}</span></p>
+        <p class="notfound-page__actions"><a class="btn btn-primary" href="/">Back to home</a></p>
+        <nav class="notfound-page__nav" aria-label="Helpful links"><a href="/Aboutus.html">About</a> · <a href="/contactus.html">Contact</a></nav>
+      </div>
+    </section>`
+  );
+  return shell;
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
@@ -304,7 +333,12 @@ const server = http.createServer(async (req, res) => {
         const html = await renderProductHtml(id, origin);
         return send(res, 200, html, MIME[".html"]);
       } catch {
-        // fall through to static shell
+        return send(
+          res,
+          404,
+          renderNotFoundHtml(origin, pathname + url.search),
+          MIME[".html"]
+        );
       }
     }
 
@@ -314,7 +348,12 @@ const server = http.createServer(async (req, res) => {
         const html = await renderProductHtml(productPretty[1], origin);
         return send(res, 200, html, MIME[".html"]);
       } catch {
-        return send(res, 404, "Product not found");
+        return send(
+          res,
+          404,
+          renderNotFoundHtml(origin, pathname),
+          MIME[".html"]
+        );
       }
     }
 
@@ -388,6 +427,15 @@ const server = http.createServer(async (req, res) => {
     }
     if (/^\/UpdateMyProduct\//i.test(pathname)) pathname = "/UpdateMyProduct.html";
 
+    if (pathname === "/404.html" || pathname === "/404") {
+      return send(
+        res,
+        404,
+        renderNotFoundHtml(origin, pathname),
+        MIME[".html"]
+      );
+    }
+
     // SSR key public pages
     if (pathname === "/" || pathname === "/index.html") {
       try {
@@ -452,7 +500,12 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, body, MIME[ext] || "application/octet-stream");
     }
 
-    send(res, 404, "Not found");
+    return send(
+      res,
+      404,
+      renderNotFoundHtml(origin, pathname + (url.search || "")),
+      MIME[".html"]
+    );
   } catch (err) {
     console.error(err);
     send(res, 500, "Server error");

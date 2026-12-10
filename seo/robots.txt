@@ -14,6 +14,7 @@ Disallow: /reset-password.html
 Disallow: /forgot-password.html
 Disallow: /LoginForm.html
 Disallow: /SinUpForm.html
+Disallow: /404.html
 Disallow: /auth/
 
 Sitemap: https://pakardai.com/sitemap.xml
