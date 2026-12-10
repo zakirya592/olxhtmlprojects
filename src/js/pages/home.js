@@ -429,9 +429,8 @@ export default async function initHome() {
     <div class="home-shell">
       <div class="home-panel">${renderHero(sliders, [])}</div>
       <div class="home-panel home-panel--cats">${renderShopByCategory(catsActive)}</div>
-      <div id="home-lazy-carousels">
-        ${carouselCats.map((c, i) => renderLazyCarouselShell(c, i)).join("")}
-      </div>
+      <div id="home-lazy-carousels"></div>
+      <div id="home-lazy-sentinel" class="home-lazy-sentinel" aria-hidden="true"></div>
     </div>`;
 
   bindHero(main);
@@ -570,12 +569,26 @@ export default async function initHome() {
     }
   }
 
-  const pending = [
-    ...main.querySelectorAll(".home-cat-section[data-lazy='1']"),
-  ];
-  const queued = new Set();
+  const carouselsRoot = document.getElementById("home-lazy-carousels");
+  const sentinel = document.getElementById("home-lazy-sentinel");
+  const BATCH = 2;
+  const MAX_INFLIGHT = 2;
+  let nextCatIndex = 0;
   let inflight = 0;
-  const MAX_INFLIGHT = 3;
+  const pending = [];
+  const queued = new Set();
+  const abort = new AbortController();
+  const { signal } = abort;
+
+  // Drop previous home listeners if SPA re-entered this page
+  if (window.__homeLazyAbort) {
+    try {
+      window.__homeLazyAbort.abort();
+    } catch {
+      /* ignore */
+    }
+  }
+  window.__homeLazyAbort = abort;
 
   const pump = () => {
     while (inflight < MAX_INFLIGHT) {
@@ -591,8 +604,10 @@ export default async function initHome() {
       inflight += 1;
       hydrateSection(next).finally(() => {
         inflight -= 1;
-        pump();
-        scanNear();
+        if (!signal.aborted) {
+          pump();
+          scanNear();
+        }
       });
     }
   };
@@ -611,56 +626,119 @@ export default async function initHome() {
     pump();
   };
 
+  const sectionIo =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              sectionIo.unobserve(entry.target);
+              enqueue(entry.target);
+            });
+          },
+          { root: null, rootMargin: "400px 0px", threshold: 0 }
+        )
+      : null;
+
+  const watchSection = (section) => {
+    pending.push(section);
+    if (sectionIo) sectionIo.observe(section);
+    else if (isNearViewport(section, 400)) enqueue(section);
+  };
+
+  const appendBatch = () => {
+    if (!carouselsRoot || nextCatIndex >= carouselCats.length) {
+      if (sentinel) sentinel.style.display = "none";
+      return [];
+    }
+    const slice = carouselCats.slice(nextCatIndex, nextCatIndex + BATCH);
+    const start = nextCatIndex;
+    nextCatIndex += slice.length;
+    const created = [];
+    slice.forEach((cat, i) => {
+      const idx = start + i;
+      carouselsRoot.insertAdjacentHTML(
+        "beforeend",
+        renderLazyCarouselShell(cat, idx)
+      );
+      const section = carouselsRoot.querySelector(
+        `.home-cat-section[data-carousel="${idx}"]`
+      );
+      if (section) {
+        created.push(section);
+        watchSection(section);
+      }
+    });
+    if (nextCatIndex >= carouselCats.length && sentinel) {
+      sentinel.style.display = "none";
+    }
+    return created;
+  };
+
   const scanNear = () => {
     pending.forEach((section) => {
       if (
         section.isConnected &&
         section.dataset.loaded !== "1" &&
-        isNearViewport(section, 520)
+        isNearViewport(section, 400)
       ) {
         enqueue(section);
       }
     });
+    // Near bottom → mount next category shells (still no product fetch until visible)
+    if (
+      sentinel &&
+      sentinel.style.display !== "none" &&
+      isNearViewport(sentinel, 600)
+    ) {
+      appendBatch();
+    }
   };
 
-  // First two rows load immediately under Shop by Category
-  pending.slice(0, 2).forEach((section) => enqueue(section));
+  // First batch only (hero + categories already loaded)
+  appendBatch().forEach((section, i) => {
+    // Hydrate only the first visible row immediately; rest wait for scroll
+    if (i === 0) enqueue(section);
+  });
 
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
+  if (sentinel && "IntersectionObserver" in window) {
+    const sentinelIo = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          io.unobserve(entry.target);
-          enqueue(entry.target);
-        });
+        if (entries.some((e) => e.isIntersecting)) {
+          const created = appendBatch();
+          created.forEach((section) => {
+            if (isNearViewport(section, 400)) enqueue(section);
+          });
+        }
       },
-      {
-        root: null,
-        rootMargin: "520px 0px",
-        threshold: 0,
-      }
+      { root: null, rootMargin: "500px 0px", threshold: 0 }
     );
-    pending.forEach((section) => io.observe(section));
+    sentinelIo.observe(sentinel);
+    signal.addEventListener("abort", () => {
+      sentinelIo.disconnect();
+      sectionIo?.disconnect();
+    });
   }
 
   let scanTick = false;
   const scheduleScan = () => {
-    if (scanTick) return;
+    if (signal.aborted || scanTick) return;
     scanTick = true;
     requestAnimationFrame(() => {
       scanTick = false;
-      scanNear();
+      if (!signal.aborted) scanNear();
     });
   };
-  window.addEventListener("scroll", scheduleScan, { passive: true });
-  window.addEventListener("resize", () => {
-    scheduleScan();
-    main
-      .querySelectorAll(".home-cat-section[data-loaded='1']")
-      .forEach((section) => syncCarousel(section));
-  });
+  window.addEventListener("scroll", scheduleScan, { passive: true, signal });
+  window.addEventListener(
+    "resize",
+    () => {
+      scheduleScan();
+      main
+        .querySelectorAll(".home-cat-section[data-loaded='1']")
+        .forEach((section) => syncCarousel(section));
+    },
+    { signal }
+  );
   requestAnimationFrame(scanNear);
-  setTimeout(scanNear, 300);
-  setTimeout(scanNear, 1000);
 }

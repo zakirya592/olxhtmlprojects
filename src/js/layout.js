@@ -230,11 +230,9 @@ function goCategory(cat) {
 async function loadCategories() {
   const list = document.getElementById("category-list");
   try {
-    const [catsData, productsData] = await Promise.all([
-      endpoints.categories().catch(() => []),
-      endpoints.categoryProducts().catch(() => []),
-    ]);
-    categoryProductsCache = Array.isArray(productsData) ? productsData : [];
+    // Categories only — do not fetch all products up front (home lazy-loads on scroll)
+    const catsData = await endpoints.categories().catch(() => []);
+    categoryProductsCache = [];
     const cats = (catsData || []).filter((c) => c.status === 1);
     if (list) {
       list.innerHTML = cats.length

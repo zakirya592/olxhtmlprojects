@@ -1,5 +1,11 @@
 /* Category row carousels — matches React Swiper look (arrows + dots) */
 
+.home-lazy-sentinel {
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+
 .home-cat-track--skel {
   pointer-events: none;
 }
