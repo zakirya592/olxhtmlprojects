@@ -104,13 +104,14 @@ export default async function initCategory() {
     storeCategoryForListing(cat);
   }
 
+  const canonical = `${SITE_ORIGIN}/moreproduct.html?name=${encodeURIComponent(name)}&id=${encodeURIComponent(id || "")}`;
   setMeta({
     title: `${name} | ${SITE_NAME}`,
-    description: `Browse ${name} listings on ${SITE_NAME}.`,
-    canonical: `${SITE_ORIGIN}/moreproduct.html?name=${encodeURIComponent(name)}&id=${encodeURIComponent(id || "")}`,
+    description: `Browse ${name} listings for sale on ${SITE_NAME} marketplace.`,
+    canonical,
     jsonLd: breadcrumbJsonLd([
-      { name: "Home", url: SITE_ORIGIN + "/" },
-      { name, url: window.location.href },
+      { name: "Home", url: `${SITE_ORIGIN}/` },
+      { name, url: canonical },
     ]),
   });
 

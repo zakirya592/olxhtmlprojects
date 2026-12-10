@@ -7,8 +7,8 @@ import {
 } from "../products.js";
 import { getActiveProductsSorted, sortProductsByLatest } from "../utils.js";
 import { getMainSlideCopy } from "../heroContent.js";
-import { setMeta } from "../seo.js";
-import { SITE_NAME } from "../config.js";
+import { setMeta, organizationJsonLd, websiteJsonLd } from "../seo.js";
+import { SITE_NAME, SITE_ORIGIN } from "../config.js";
 import { navigate } from "../router.js";
 
 function ensureRoot() {
@@ -397,7 +397,10 @@ export default async function initHome() {
     title: `${SITE_NAME} — Buy & Sell Near You`,
     description:
       "Discover deals on mobiles, vehicles, property, electronics and more on Pakardai marketplace.",
-    canonical: `${window.location.origin}/`,
+    canonical: `${SITE_ORIGIN}/`,
+    image: `${SITE_ORIGIN}/assets/images/pakardaiLogo.png`,
+    jsonLd: websiteJsonLd(),
+    jsonLdExtra: organizationJsonLd(),
   });
 
   const main = ensureRoot();

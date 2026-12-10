@@ -2,14 +2,19 @@ import { endpoints } from "../api.js";
 import { getUserId, requireAuth } from "../authentication.js";
 import { escapeHtml, imageLiveUrl } from "../utils.js";
 import { toastError, toastSuccess } from "../toast.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 import { SITE_NAME } from "../config.js";
 
 const eyeOpen = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const eyeOff = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a21.8 21.8 0 015.06-5.94M9.9 4.24A10.94 10.94 0 0112 4c7 0 11 8 11 8a21.9 21.9 0 01-2.16 3.19M1 1l22 22M14.12 14.12A3 3 0 019.88 9.88"/></svg>`;
 
 export default async function initProfile() {
-  setMeta({ title: `Profile | ${SITE_NAME}`, description: "Manage your profile." });
+  setNoIndex();
+  setMeta({
+    title: `Profile | ${SITE_NAME}`,
+    description: "Manage your profile.",
+    robots: "noindex, nofollow",
+  });
   if (!requireAuth()) return;
   const main = document.querySelector("main.site-main");
   const uid = getUserId();

@@ -6,7 +6,7 @@ import {
   imageLiveUrl,
 } from "../utils.js";
 import { toastError, toastSuccess } from "../toast.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 import { SITE_NAME } from "../config.js";
 import { icons } from "../icons.js";
 
@@ -242,9 +242,11 @@ function cardHtml(item) {
 }
 
 export default async function initMyProducts() {
+  setNoIndex();
   setMeta({
     title: `My Product | ${SITE_NAME}`,
     description: "Manage your listings.",
+    robots: "noindex, nofollow",
   });
   if (!requireAuth()) return;
 

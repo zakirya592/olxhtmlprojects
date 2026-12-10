@@ -1,7 +1,7 @@
 import { endpoints } from "../api.js";
 import { getUserId, requireAuth, getUser } from "../authentication.js";
 import { escapeHtml, imageLiveUrl } from "../utils.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 import { SITE_NAME } from "../config.js";
 
 function fmtTime(ts) {
@@ -50,9 +50,11 @@ function statusTicks(status) {
 }
 
 export default async function initChat() {
+  setNoIndex();
   setMeta({
     title: `Messages | ${SITE_NAME}`,
     description: "Your conversations.",
+    robots: "noindex, nofollow",
   });
   if (!requireAuth()) return;
 

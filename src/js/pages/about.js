@@ -1,7 +1,7 @@
 import { endpoints } from "../api.js";
 import { escapeHtml } from "../utils.js";
-import { setMeta } from "../seo.js";
-import { SITE_NAME } from "../config.js";
+import { setMeta, breadcrumbJsonLd, organizationJsonLd } from "../seo.js";
+import { SITE_NAME, SITE_ORIGIN } from "../config.js";
 
 const HERO_IMG = "/assets/images/Aboutimage.jpg";
 
@@ -16,6 +16,13 @@ export default async function initAbout() {
   setMeta({
     title: `About Us | ${SITE_NAME}`,
     description: `Learn more about ${SITE_NAME} marketplace.`,
+    canonical: `${SITE_ORIGIN}/Aboutus.html`,
+    image: `${SITE_ORIGIN}/assets/images/Aboutimage.jpg`,
+    jsonLd: breadcrumbJsonLd([
+      { name: "Home", url: `${SITE_ORIGIN}/` },
+      { name: "About Us", url: `${SITE_ORIGIN}/Aboutus.html` },
+    ]),
+    jsonLdExtra: organizationJsonLd(),
   });
 
   const main =

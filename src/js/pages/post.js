@@ -2,7 +2,7 @@ import { endpoints } from "../api.js";
 import { getUser, requireAuth } from "../authentication.js";
 import { escapeHtml, imageLiveUrl } from "../utils.js";
 import { toastError } from "../toast.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 import { FOOTER_LOGO_SRC, SITE_NAME } from "../config.js";
 
 function iconUrl(icon) {
@@ -40,7 +40,12 @@ function isBlockedCategory(category, user) {
 }
 
 export default async function initPost() {
-  setMeta({ title: `Sell | ${SITE_NAME}`, description: "Post a new ad." });
+  setNoIndex();
+  setMeta({
+    title: `Sell | ${SITE_NAME}`,
+    description: "Post a new ad.",
+    robots: "noindex, nofollow",
+  });
   if (!requireAuth()) return;
 
   const main =

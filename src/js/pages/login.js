@@ -6,7 +6,7 @@ import {
 } from "../authentication.js";
 import { toastError } from "../toast.js";
 import { FOOTER_LOGO_SRC, SITE_NAME, GOOGLE_ICON } from "../config.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 import { navigate } from "../router.js";
 
 const eyeOpen = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
@@ -14,9 +14,11 @@ const eyeOff = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stro
 const fbIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V5h-3c-2.2 0-4 1.8-4 4v2H7v3h3v7h3v-7h3.1l.4-3H13V9c0-.6.4-1 1-1z"/></svg>`;
 
 export default async function initLogin() {
+  setNoIndex();
   setMeta({
     title: `Sign in | ${SITE_NAME}`,
     description: `Sign in to ${SITE_NAME} to chat with sellers, save favourites and post ads.`,
+    robots: "noindex, nofollow",
   });
 
   if (handleGoogleCallbackFromUrl()) {

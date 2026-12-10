@@ -3,7 +3,7 @@ import { requireAuth } from "../authentication.js";
 import { escapeHtml, imageLiveUrl, formatProductPriceDisplay } from "../utils.js";
 import { productUrl } from "../products.js";
 import { toastError } from "../toast.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 import { SITE_NAME } from "../config.js";
 
 function productImage(item) {
@@ -19,9 +19,11 @@ function sellerFromProduct(item) {
 }
 
 export default async function initFavorites() {
+  setNoIndex();
   setMeta({
     title: `Favourites | ${SITE_NAME}`,
     description: "Your saved ads.",
+    robots: "noindex, nofollow",
   });
   if (!requireAuth()) return;
 

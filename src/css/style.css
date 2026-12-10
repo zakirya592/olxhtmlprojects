@@ -124,6 +124,35 @@ textarea {
   border: 0;
 }
 
+/* Crawlable SSR blocks — readable without JS; replaced when SPA hydrates */
+.ssr-seo {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  color: #111827;
+}
+
+.ssr-seo h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.ssr-seo h2 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.ssr-seo ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.ssr-seo a {
+  color: #4a0157;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .toast-stack {
   position: fixed;
   top: 1rem;

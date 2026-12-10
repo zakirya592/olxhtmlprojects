@@ -2,7 +2,7 @@ import { endpoints } from "../api.js";
 import { getUser, getUserId, requireAuth } from "../authentication.js";
 import { escapeHtml } from "../utils.js";
 import { toastError, toastSuccess } from "../toast.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 import { FOOTER_LOGO_SRC, SITE_NAME } from "../config.js";
 import { currencies } from "../data/currencies.js";
 
@@ -64,9 +64,11 @@ function asArray(payload) {
 }
 
 export default async function initPostAttributes() {
+  setNoIndex();
   setMeta({
     title: `Ad details | ${SITE_NAME}`,
     description: "Complete your ad.",
+    robots: "noindex, nofollow",
   });
   if (!requireAuth()) return;
 

@@ -2,7 +2,7 @@ import { endpoints } from "../api.js";
 import { facebookStub, googleSignup } from "../authentication.js";
 import { toastError, toastSuccess } from "../toast.js";
 import { GOOGLE_ICON, SITE_NAME } from "../config.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 import { escapeHtml } from "../utils.js";
 
 const CNIC_FRONT = "/assets/images/CNICfront.jpg";
@@ -17,9 +17,11 @@ function previewUrl(file, fallback) {
 }
 
 export default async function initSignup() {
+  setNoIndex();
   setMeta({
     title: `Create account | ${SITE_NAME}`,
     description: `Join ${SITE_NAME} to post ads and message buyers and sellers.`,
+    robots: "noindex, nofollow",
   });
 
   const prefill = sessionStorage.getItem("prefillEmail") || "";

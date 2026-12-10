@@ -2,13 +2,19 @@ import { endpoints } from "../api.js";
 import { getQueryParam, escapeHtml, getActiveProductsSorted } from "../utils.js";
 import { renderProductCard } from "../products.js";
 import { setMeta } from "../seo.js";
-import { SITE_NAME } from "../config.js";
+import { SITE_NAME, SITE_ORIGIN } from "../config.js";
 
 export default async function initSearch() {
   const q = getQueryParam("q") || sessionStorage.getItem("searchQuery") || "";
+  const canonical = q
+    ? `${SITE_ORIGIN}/search-results.html?q=${encodeURIComponent(q)}`
+    : `${SITE_ORIGIN}/search-results.html`;
   setMeta({
     title: q ? `Search: ${q} | ${SITE_NAME}` : `Search | ${SITE_NAME}`,
-    description: `Search results for ${q} on ${SITE_NAME}.`,
+    description: q
+      ? `Search results for ${q} on ${SITE_NAME}.`
+      : `Search ads on ${SITE_NAME} marketplace.`,
+    canonical,
   });
 
   const main = document.querySelector("main.site-main");

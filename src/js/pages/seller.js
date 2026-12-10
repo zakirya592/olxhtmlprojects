@@ -7,7 +7,7 @@ import {
 } from "../utils.js";
 import { renderProductCard, readSellerForListing } from "../products.js";
 import { setMeta } from "../seo.js";
-import { SITE_NAME } from "../config.js";
+import { SITE_NAME, SITE_ORIGIN } from "../config.js";
 
 export default async function initSeller() {
   const id = getQueryParam("id") || readSellerForListing()?._id || "";
@@ -25,6 +25,7 @@ export default async function initSeller() {
     setMeta({
       title: `${user?.username || "Seller"} | ${SITE_NAME}`,
       description: `Ads by ${user?.username || "seller"} on ${SITE_NAME}.`,
+      canonical: `${SITE_ORIGIN}/Productlist.html?id=${encodeURIComponent(id)}`,
     });
     const avatar = user?.image
       ? user.image.startsWith("http")

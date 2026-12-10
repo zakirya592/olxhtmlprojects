@@ -1,18 +1,38 @@
 /**
- * Lightweight static server + product SEO HTML rendering.
- * Keeps the existing backend API (https://backend.pakardai.com) untouched.
+ * Lightweight static server + SEO HTML rendering (SSR meta + crawlable content).
+ * Backend API remains https://backend.pakardai.com
  */
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  escapeHtml,
+  stripHtml,
+  imageUrl,
+  injectSeo,
+  injectMain,
+  getSeoData,
+  organizationJsonLd,
+  websiteJsonLd,
+  breadcrumbJsonLd,
+  productJsonLd,
+  ssrHome,
+  ssrAbout,
+  ssrContact,
+  ssrCategory,
+  ssrProduct,
+  buildSitemapXml,
+  SEO_DEFAULTS,
+} from "./seo/render.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(__dirname, "public");
 const CSS = path.join(__dirname, "src", "css");
 const JS = path.join(__dirname, "src", "js");
-const API = "https://backend.pakardai.com";
+const API = SEO_DEFAULTS.API;
 const PORT = Number(process.env.PORT) || 5920;
+const SITE_NAME = SEO_DEFAULTS.SITE_NAME;
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -72,12 +92,30 @@ const ROUTE_MAP = {
   "/auth/google/callback.html": "auth/google/callback.html",
 };
 
+const NOINDEX_PAGES = new Set([
+  "Chat.html",
+  "ProfilePage.html",
+  "MyProduct.html",
+  "Myfavorites.html",
+  "Post.html",
+  "PostAttributes.html",
+  "UpdateMyProduct.html",
+  "Otp.html",
+  "reset-password.html",
+  "forgot-password.html",
+  "LoginForm.html",
+  "SinUpForm.html",
+  "auth/google/callback.html",
+]);
+
 function send(res, status, body, type = "text/plain; charset=utf-8", extra = {}) {
   res.writeHead(status, {
     "Content-Type": type,
     "Cache-Control": type.includes("text/html")
       ? "no-cache"
-      : "public, max-age=86400",
+      : type.includes("xml")
+        ? "public, max-age=3600"
+        : "public, max-age=86400",
     ...extra,
   });
   res.end(body);
@@ -90,94 +128,180 @@ function safeJoin(root, reqPath) {
   return full;
 }
 
-function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function stripHtml(html) {
-  return String(html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-}
-
-function imageUrl(p) {
-  if (!p) return "";
-  if (String(p).startsWith("http")) return p;
-  return `${API}/${String(p).replace(/\\/g, "/").replace(/^\/+/, "")}`;
+function readShell(name) {
+  return fs.readFileSync(path.join(PUBLIC, name), "utf8");
 }
 
 async function renderProductHtml(id, origin) {
   const res = await fetch(`${API}/product/${id}`);
   if (!res.ok) throw new Error("Product not found");
   const product = await res.json();
-  const title = `${product.name || "Product"} | Pakardai`;
+  const title = `${product.name || "Product"} | ${SITE_NAME}`;
   const desc = stripHtml(product.description || "").slice(0, 160);
-  const img = imageUrl(product.images?.[0]);
-  const price = String(product.price ?? "").replace(/,/g, "");
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: desc,
-    image: img ? [img] : undefined,
-    sku: product._id,
-    offers: {
-      "@type": "Offer",
-      url: `${origin}/Singleitem.html?id=${product._id}`,
-      priceCurrency: "PKR",
-      price: price || "0",
-      availability: "https://schema.org/InStock",
-    },
-  };
+  const img = imageUrl(product.images?.[0], origin);
+  const canonical = `${origin}/Singleitem.html?id=${encodeURIComponent(id)}`;
 
-  const shellPath = path.join(PUBLIC, "Singleitem.html");
-  let shell = fs.readFileSync(shellPath, "utf8");
-  shell = shell
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
-    .replace(
-      /content="Product details on Pakardai\."/g,
-      `content="${escapeHtml(desc || "Product on Pakardai.")}"`
-    )
-    .replace(
-      /href="\/Singleitem\.html"/,
-      `href="${origin}/Singleitem.html?id=${encodeURIComponent(id)}"`
-    );
+  let shell = readShell("Singleitem.html");
+  shell = injectSeo(shell, {
+    title,
+    description: desc || `${product.name || "Product"} for sale on ${SITE_NAME}.`,
+    canonical,
+    image: img,
+    origin,
+    type: "product",
+    jsonLd: productJsonLd(product, origin),
+    jsonLdExtra: breadcrumbJsonLd([
+      { name: "Home", url: `${origin}/` },
+      { name: product.name || "Product", url: canonical },
+    ]),
+  });
+  shell = injectMain(shell, ssrProduct({ origin, product }));
+  return shell;
+}
 
-  const ssr = `
-  <div id="ssr-product" class="container" style="padding:1rem">
-    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>${escapeHtml(
-      product.name || ""
-    )}</span></nav>
-    <h1>${escapeHtml(product.name || "")}</h1>
-    ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(product.name || "")}" width="600" height="600" />` : ""}
-    <p><strong>${escapeHtml(product.currency || "₨")} ${escapeHtml(
-      String(product.price ?? "")
-    )}</strong></p>
-    <p>${escapeHtml(product.location || "")}</p>
-    <div>${product.description || ""}</div>
-  </div>
-  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`;
-
-  shell = shell.replace(
-    '<main class="site-main" id="page-root" >',
-    `<main class="site-main" id="page-root" >${ssr}`
+async function renderHomeHtml(origin) {
+  const data = await getSeoData();
+  let shell = readShell("index.html");
+  shell = injectSeo(shell, {
+    title: `${SITE_NAME} — Buy & Sell Near You`,
+    description:
+      "Discover deals on mobiles, vehicles, property, electronics and more on Pakardai marketplace.",
+    canonical: `${origin}/`,
+    origin,
+    image: SEO_DEFAULTS.DEFAULT_IMAGE,
+    jsonLd: websiteJsonLd(origin),
+    jsonLdExtra: organizationJsonLd(origin),
+  });
+  shell = injectMain(
+    shell,
+    ssrHome({
+      origin,
+      categories: data.categories,
+      products: data.productSamples,
+    })
   );
   return shell;
+}
+
+async function renderAboutHtml(origin) {
+  const data = await getSeoData();
+  let shell = readShell("Aboutus.html");
+  shell = injectSeo(shell, {
+    title: `About Us | ${SITE_NAME}`,
+    description:
+      data.aboutText?.slice(0, 160) ||
+      `Learn more about ${SITE_NAME} marketplace.`,
+    canonical: `${origin}/Aboutus.html`,
+    origin,
+    jsonLd: breadcrumbJsonLd([
+      { name: "Home", url: `${origin}/` },
+      { name: "About Us", url: `${origin}/Aboutus.html` },
+    ]),
+    jsonLdExtra: organizationJsonLd(origin),
+  });
+  shell = injectMain(
+    shell,
+    ssrAbout({ origin, text: data.aboutText })
+  );
+  return shell;
+}
+
+async function renderContactHtml(origin) {
+  const data = await getSeoData();
+  let shell = readShell("contactus.html");
+  shell = injectSeo(shell, {
+    title: `Contact Us | ${SITE_NAME}`,
+    description:
+      data.contactText?.slice(0, 160) ||
+      `Get in touch with ${SITE_NAME} support.`,
+    canonical: `${origin}/contactus.html`,
+    origin,
+    jsonLd: breadcrumbJsonLd([
+      { name: "Home", url: `${origin}/` },
+      { name: "Contact Us", url: `${origin}/contactus.html` },
+    ]),
+  });
+  shell = injectMain(
+    shell,
+    ssrContact({ origin, text: data.contactText })
+  );
+  return shell;
+}
+
+async function renderCategoryHtml(origin, name, id) {
+  const data = await getSeoData();
+  let products = [];
+  if (id) {
+    try {
+      const res = await fetch(
+        `${API}/product/getProductsByCategoryId/${encodeURIComponent(id)}?page=1&limit=40`
+      );
+      if (res.ok) {
+        const json = await res.json();
+        products = Array.isArray(json?.data)
+          ? json.data
+          : Array.isArray(json?.products)
+            ? json.products
+            : Array.isArray(json)
+              ? json
+              : [];
+      }
+    } catch {
+      products = data.productSamples.filter(
+        (p) =>
+          String(p.category || "").toLowerCase() ===
+          String(name || "").toLowerCase()
+      );
+    }
+  }
+
+  const titleName = name || "Category";
+  const canonical = `${origin}/moreproduct.html?name=${encodeURIComponent(
+    name || ""
+  )}&id=${encodeURIComponent(id || "")}`;
+  let shell = readShell("moreproduct.html");
+  shell = injectSeo(shell, {
+    title: `${titleName} | ${SITE_NAME}`,
+    description: `Browse ${titleName} listings for sale on ${SITE_NAME} marketplace.`,
+    canonical,
+    origin,
+    jsonLd: breadcrumbJsonLd([
+      { name: "Home", url: `${origin}/` },
+      { name: titleName, url: canonical },
+    ]),
+  });
+  shell = injectMain(
+    shell,
+    ssrCategory({ origin, name: titleName, id, products })
+  );
+  return shell;
+}
+
+function applyNoindexIfNeeded(html, fileName) {
+  if (!NOINDEX_PAGES.has(fileName) && !fileName.endsWith("/callback.html")) {
+    return html;
+  }
+  const re = /<meta\s+[^>]*name=["']robots["'][^>]*>/i;
+  const tag = `<meta name="robots" content="noindex, nofollow" />`;
+  if (re.test(html)) return html.replace(re, tag);
+  return html.replace(/<\/head>/i, `  ${tag}\n</head>`);
 }
 
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
     let pathname = url.pathname;
+    const origin = url.origin;
 
     // Product SEO routes
     const singleMatch = pathname.match(/^\/Singleitem\/([^/]+)\/?$/i);
-    if (singleMatch || (pathname === "/Singleitem.html" && url.searchParams.get("id"))) {
+    if (
+      singleMatch ||
+      (pathname === "/Singleitem.html" && url.searchParams.get("id"))
+    ) {
       const id = singleMatch ? singleMatch[1] : url.searchParams.get("id");
       try {
-        const html = await renderProductHtml(id, url.origin);
+        const html = await renderProductHtml(id, origin);
         return send(res, 200, html, MIME[".html"]);
       } catch {
         // fall through to static shell
@@ -187,7 +311,7 @@ const server = http.createServer(async (req, res) => {
     const productPretty = pathname.match(/^\/products\/([^/]+)\/?$/i);
     if (productPretty) {
       try {
-        const html = await renderProductHtml(productPretty[1], url.origin);
+        const html = await renderProductHtml(productPretty[1], origin);
         return send(res, 200, html, MIME[".html"]);
       } catch {
         return send(res, 404, "Product not found");
@@ -197,7 +321,12 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/css/")) {
       const file = safeJoin(CSS, pathname.slice(4));
       if (file && fs.existsSync(file) && fs.statSync(file).isFile()) {
-        return send(res, 200, fs.readFileSync(file), MIME[path.extname(file)] || "text/css");
+        return send(
+          res,
+          200,
+          fs.readFileSync(file),
+          MIME[path.extname(file)] || "text/css"
+        );
       }
       return send(res, 404, "Not found");
     }
@@ -223,13 +352,23 @@ const server = http.createServer(async (req, res) => {
         MIME[".txt"]
       );
     }
+
     if (pathname === "/sitemap.xml") {
-      return send(
-        res,
-        200,
-        fs.readFileSync(path.join(__dirname, "seo", "sitemap.xml")),
-        MIME[".xml"]
-      );
+      try {
+        const data = await getSeoData();
+        const xml = buildSitemapXml(origin, {
+          categories: data.categories,
+          products: data.productSamples,
+        });
+        return send(res, 200, xml, MIME[".xml"]);
+      } catch {
+        return send(
+          res,
+          200,
+          fs.readFileSync(path.join(__dirname, "seo", "sitemap.xml")),
+          MIME[".xml"]
+        );
+      }
     }
 
     // React-compatible path aliases
@@ -237,7 +376,11 @@ const server = http.createServer(async (req, res) => {
     if (mapped) pathname = "/" + mapped;
 
     // /moreproduct/:name
-    if (/^\/moreproduct\//i.test(pathname)) pathname = "/moreproduct.html";
+    let categoryNameFromPath = "";
+    if (/^\/moreproduct\//i.test(pathname)) {
+      categoryNameFromPath = decodeURIComponent(pathname.split("/")[2] || "");
+      pathname = "/moreproduct.html";
+    }
     if (/^\/Productlist\//i.test(pathname)) {
       const id = pathname.split("/")[2];
       pathname = "/Productlist.html";
@@ -245,13 +388,68 @@ const server = http.createServer(async (req, res) => {
     }
     if (/^\/UpdateMyProduct\//i.test(pathname)) pathname = "/UpdateMyProduct.html";
 
+    // SSR key public pages
+    if (pathname === "/" || pathname === "/index.html") {
+      try {
+        return send(res, 200, await renderHomeHtml(origin), MIME[".html"]);
+      } catch (err) {
+        console.error("Home SSR failed", err);
+      }
+    }
+    if (pathname === "/Aboutus.html") {
+      try {
+        return send(res, 200, await renderAboutHtml(origin), MIME[".html"]);
+      } catch (err) {
+        console.error("About SSR failed", err);
+      }
+    }
+    if (pathname === "/contactus.html") {
+      try {
+        return send(res, 200, await renderContactHtml(origin), MIME[".html"]);
+      } catch (err) {
+        console.error("Contact SSR failed", err);
+      }
+    }
+    if (pathname === "/moreproduct.html") {
+      const name =
+        url.searchParams.get("name") || categoryNameFromPath || "";
+      const id = url.searchParams.get("id") || "";
+      try {
+        return send(
+          res,
+          200,
+          await renderCategoryHtml(origin, name, id),
+          MIME[".html"]
+        );
+      } catch (err) {
+        console.error("Category SSR failed", err);
+      }
+    }
+
     let file = safeJoin(PUBLIC, pathname === "/" ? "index.html" : pathname);
     if (file && fs.existsSync(file) && fs.statSync(file).isDirectory()) {
       file = path.join(file, "index.html");
     }
     if (file && fs.existsSync(file) && fs.statSync(file).isFile()) {
       const ext = path.extname(file).toLowerCase();
-      return send(res, 200, fs.readFileSync(file), MIME[ext] || "application/octet-stream");
+      let body = fs.readFileSync(file);
+      if (ext === ".html") {
+        const rel = path.relative(PUBLIC, file).replace(/\\/g, "/");
+        let html = body.toString("utf8");
+        html = applyNoindexIfNeeded(html, rel);
+        // Absolute-ish defaults for static shells
+        if (!NOINDEX_PAGES.has(rel)) {
+          html = injectSeo(html, {
+            title: undefined,
+            description: undefined,
+            canonical: `${origin}${pathname === "/index.html" ? "/" : pathname}`,
+            origin,
+            image: SEO_DEFAULTS.DEFAULT_IMAGE,
+          });
+        }
+        return send(res, 200, html, MIME[".html"]);
+      }
+      return send(res, 200, body, MIME[ext] || "application/octet-stream");
     }
 
     send(res, 404, "Not found");

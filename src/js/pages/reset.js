@@ -1,10 +1,11 @@
 import { endpoints } from "../api.js";
 import { toastError, toastSuccess } from "../toast.js";
 import { FOOTER_LOGO_SRC, SITE_NAME } from "../config.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 
 export default async function initReset() {
-  setMeta({ title: `Reset password | ${SITE_NAME}` });
+  setNoIndex();
+  setMeta({ title: `Reset password | ${SITE_NAME}`, robots: "noindex, nofollow" });
   const email = localStorage.getItem("emailget") || "";
   const root = document.getElementById("page-root") || document.querySelector("main");
   root.innerHTML = `

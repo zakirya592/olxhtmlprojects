@@ -1,7 +1,7 @@
 import { endpoints } from "../api.js";
 import { escapeHtml } from "../utils.js";
-import { setMeta } from "../seo.js";
-import { SITE_NAME } from "../config.js";
+import { setMeta, breadcrumbJsonLd } from "../seo.js";
+import { SITE_NAME, SITE_ORIGIN } from "../config.js";
 
 const HERO_BG = "/assets/images/ContactUsbg.jpg";
 const SECTION_IMG = "/assets/images/ContactUs.jpg";
@@ -17,6 +17,12 @@ export default async function initContact() {
   setMeta({
     title: `Contact Us | ${SITE_NAME}`,
     description: `Get in touch with ${SITE_NAME} support.`,
+    canonical: `${SITE_ORIGIN}/contactus.html`,
+    image: `${SITE_ORIGIN}/assets/images/ContactUsbg.jpg`,
+    jsonLd: breadcrumbJsonLd([
+      { name: "Home", url: `${SITE_ORIGIN}/` },
+      { name: "Contact Us", url: `${SITE_ORIGIN}/contactus.html` },
+    ]),
   });
 
   const main =

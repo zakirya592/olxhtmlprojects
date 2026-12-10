@@ -1,10 +1,11 @@
 import { endpoints } from "../api.js";
 import { toastError, toastSuccess } from "../toast.js";
 import { FOOTER_LOGO_SRC, SITE_NAME } from "../config.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 
 export default async function initForgot() {
-  setMeta({ title: `Forgot password | ${SITE_NAME}` });
+  setNoIndex();
+  setMeta({ title: `Forgot password | ${SITE_NAME}`, robots: "noindex, nofollow" });
   const root = document.getElementById("page-root") || document.querySelector("main");
   root.innerHTML = `
   <section class="auth-page">

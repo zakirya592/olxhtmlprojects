@@ -1,4 +1,19 @@
 User-agent: *
 Allow: /
 
+# Private / app-only surfaces
+Disallow: /Chat.html
+Disallow: /ProfilePage.html
+Disallow: /MyProduct.html
+Disallow: /Myfavorites.html
+Disallow: /Post.html
+Disallow: /PostAttributes.html
+Disallow: /UpdateMyProduct.html
+Disallow: /Otp.html
+Disallow: /reset-password.html
+Disallow: /forgot-password.html
+Disallow: /LoginForm.html
+Disallow: /SinUpForm.html
+Disallow: /auth/
+
 Sitemap: https://pakardai.com/sitemap.xml

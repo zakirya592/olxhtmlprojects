@@ -1,13 +1,30 @@
 import { SITE_NAME, SITE_ORIGIN } from "./config.js";
 import { formatProductPriceDisplay, stripHtml, imageLiveUrl } from "./utils.js";
 
+function upsertJsonLdScript(id, jsonLd) {
+  let script = document.getElementById(id);
+  if (!jsonLd) {
+    script?.remove();
+    return;
+  }
+  if (!script) {
+    script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.id = id;
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(jsonLd);
+}
+
 export function setMeta({
   title,
   description,
   canonical,
   image,
   type = "website",
+  robots = "index, follow",
   jsonLd,
+  jsonLdExtra,
 }) {
   if (title) {
     document.title = title;
@@ -39,16 +56,11 @@ export function setMeta({
     setOrCreate('meta[property="og:image"]', "property", "og:image", image);
     setOrCreate('meta[name="twitter:image"]', "name", "twitter:image", image);
   }
-  if (jsonLd) {
-    let script = document.getElementById("json-ld-primary");
-    if (!script) {
-      script = document.createElement("script");
-      script.type = "application/ld+json";
-      script.id = "json-ld-primary";
-      document.head.appendChild(script);
-    }
-    script.textContent = JSON.stringify(jsonLd);
+  if (robots) {
+    setOrCreate('meta[name="robots"]', "name", "robots", robots);
   }
+  if (jsonLd !== undefined) upsertJsonLdScript("json-ld-primary", jsonLd);
+  if (jsonLdExtra !== undefined) upsertJsonLdScript("json-ld-secondary", jsonLdExtra);
 }
 
 function setOrCreate(selector, attr, name, content) {
@@ -107,6 +119,40 @@ export function breadcrumbJsonLd(items) {
       item: it.url,
     })),
   };
+}
+
+export function organizationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_ORIGIN,
+    logo: `${SITE_ORIGIN}/assets/images/pakardaiLogo.png`,
+    sameAs: [
+      "https://www.facebook.com/profile.php?id=61565875032026",
+      "https://www.instagram.com/pakardicom",
+      "https://youtube.com/shorts/i5eveUI77gc",
+    ],
+  };
+}
+
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_ORIGIN,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${SITE_ORIGIN}/search-results.html?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+/** Mark private app pages so SPA navigations stay out of the index. */
+export function setNoIndex() {
+  setOrCreate('meta[name="robots"]', "name", "robots", "noindex, nofollow");
 }
 
 export function applyProductSeo(product) {

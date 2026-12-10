@@ -2,11 +2,12 @@ import { endpoints } from "../api.js";
 import { requireAuth } from "../authentication.js";
 import { getQueryParam, escapeHtml, stripHtml } from "../utils.js";
 import { toastError, toastSuccess } from "../toast.js";
-import { setMeta } from "../seo.js";
+import { setMeta, setNoIndex } from "../seo.js";
 import { SITE_NAME } from "../config.js";
 
 export default async function initUpdateProduct() {
-  setMeta({ title: `Edit ad | ${SITE_NAME}` });
+  setNoIndex();
+  setMeta({ title: `Edit ad | ${SITE_NAME}`, robots: "noindex, nofollow" });
   if (!requireAuth()) return;
   const id = getQueryParam("id");
   const main = document.querySelector("main.site-main");
